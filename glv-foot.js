@@ -53,7 +53,7 @@ try{
     var ids = [], re = /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
     var els = document.querySelectorAll('[data-video-options], iframe[src*="youtube.com/embed/"]');
     for (var i = 0; i < els.length; i++) {
-      var m = re.exec(els[i].getAttribute('data-video-options') || els[i].getAttribute('src') || '');
+      var m = re.exec((els[i].getAttribute('data-video-options') || els[i].getAttribute('src') || '').replace(/\\\//g, '/'));
       if (m && ids.indexOf(m[1]) < 0) ids.push(m[1]);
     }
     return ids.length === 1 ? ids[0] : null; // un solo video = pagina film; più video = regione/home
