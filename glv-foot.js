@@ -23,3 +23,66 @@ document.addEventListener("DOMContentLoaded",function(){document.querySelectorAl
 try{
 (function(){var p=location.pathname;if(/^\/(contatti|contact|scrivimi|get-in-touch|preventivo|quote|privacy)/.test(p))return;var it=document.documentElement.lang=="it";var a=document.createElement("a");a.id="glv-sticky";a.href=it?"/contatti/":"/contact/";a.textContent=it?"Scegli il tuo film":"Choose your film";document.body.appendChild(a);function f(){var y=scrollY,h=innerHeight,H=document.documentElement.scrollHeight;var vis=[].some.call(document.querySelectorAll("a"),function(x){if(x===a)return false;if(!/scegli il tuo film|choose your film|scopri quanto costa|find out what your film/i.test(x.textContent))return false;var r=x.getBoundingClientRect();return r.height>0&&r.top<h&&r.bottom>0});a.classList.toggle("on",!vis&&y>h*.9&&y+h<H-h*.8)}addEventListener("scroll",f,{passive:true});f()})()
 }catch(e){console.error("GLV",e)}
+/* GLV VideoObject (bozza SEO GLV, 10/12/2026) — blocco da aggiungere in fondo a glv-foot.js.
+   Cosa fa: sulle sole pagine FILM aggiunge un JSON-LD VideoObject per il trailer YouTube della pagina,
+   così Google può indicizzare il video (il player Pixieset è caricato da script, nell'HTML non c'è iframe).
+   Pagina film = non /blog/ + link di ritorno "←" (es. "← Altri film a Roma", "← More Rome wedding films")
+   + un solo video YouTube nella pagina. Home, regioni, guide e articoli restano esclusi.
+   ID YouTube: dall'attributo data-video-options del blocco video Pixieset (già nell'HTML),
+   in mancanza dall'iframe youtube.com/embed/ creato dal player.
+   uploadDate: data di pubblicazione su YouTube (deciso da Ottimizzazione 10/12: invisibile, non è la data del matrimonio). Niente duration.
+   NUOVO FILM: aggiungere qui sotto 'ID':'data di pubblicazione YouTube'. Se l'ID non c'è, la pagina resta senza VideoObject (nessun errore). */
+(function () {
+  var D = {
+    'hAz73FT2f7U': '2026-10-12T07:39:22-07:00', // Alberto & Maria
+    'sE6fbCrrdgY': '2026-10-21T04:44:30-07:00', // Alessio & Valentina
+    '_eFyp4Ln3no': '2026-10-21T13:45:53-07:00', // Andrea & Elisabetta
+    '4skh0YzuY_0': '2026-05-12T14:04:15-07:00', // Antoinette & Edward
+    'EIbDFfjKWjA': '2026-05-12T14:24:43-07:00', // Giusy & Jordan
+    'Iiv3rATqRhI': '2026-10-12T06:25:45-07:00', // Julia & Felipe
+    'qAmHL2XqLEA': '2026-12-10T00:41:35-08:00', // Laura & Daniel
+    'oAjZFgzIcMM': '2026-05-12T14:21:41-07:00', // Laura & Valentin
+    '067XvjT2XD0': '2026-10-12T06:25:05-07:00', // Lucia & Andrew
+    'wU-oDQ6HBwc': '2026-11-04T09:38:48-08:00', // Luciana & Simone
+    'Sp4-oUz48SU': '2026-10-29T03:21:28-07:00', // Marco & Marie
+    'RFz8eb-lUd0': '2026-05-12T14:19:57-07:00', // Milena & Alex
+    'SjuLpr4IZPk': '2026-12-02T07:31:49-08:00', // Patrice & Andrei
+    '7lr-3NB77bI': '2026-10-20T08:50:53-07:00'  // Peter & Alexandra
+  };
+  function vid() {
+    var ids = [], re = /(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
+    var els = document.querySelectorAll('[data-video-options], iframe[src*="youtube.com/embed/"]');
+    for (var i = 0; i < els.length; i++) {
+      var m = re.exec(els[i].getAttribute('data-video-options') || els[i].getAttribute('src') || '');
+      if (m && ids.indexOf(m[1]) < 0) ids.push(m[1]);
+    }
+    return ids.length === 1 ? ids[0] : null; // un solo video = pagina film; più video = regione/home
+  }
+  function run() {
+    try {
+      if (/^\/blog\//.test(location.pathname) || document.getElementById('glv-videoobject')) return;
+      var back = false, a = document.querySelectorAll('a');
+      for (var i = 0; i < a.length; i++) if (/^\s*←/.test(a[i].textContent)) { back = true; break; }
+      if (!back) return;
+      var id = vid();
+      if (!id || !D[id]) return;
+      var d = document.querySelector('meta[name="description"]');
+      var o = {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        'name': document.title.replace(/\s+-\s+Giuseppe Ladisa Videographer\s*$/, ''),
+        'description': (d && d.content) || document.title,
+        'thumbnailUrl': ['https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg', 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'],
+        'uploadDate': D[id],
+        'embedUrl': 'https://www.youtube.com/embed/' + id,
+        'inLanguage': document.documentElement.lang || undefined,
+        'publisher': { '@id': 'https://www.giuseppeladisavideographer.it/#business' }
+      };
+      var s = document.createElement('script');
+      s.type = 'application/ld+json'; s.id = 'glv-videoobject';
+      s.textContent = JSON.stringify(o);
+      document.head.appendChild(s);
+    } catch (e) { /* mai errori in pagina */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
