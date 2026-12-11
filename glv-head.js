@@ -40,14 +40,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 try{
 addEventListener("click",e=>{var a,v=e.target.closest(".fb-element--video");v&&v.closest(".fb-block").querySelectorAll("a").forEach(x=>/stor[iy]/i.test(x.textContent)&&(a=x));a&&(e.stopPropagation(),location=a.href)},!0)
 }catch(e){console.error("GLV",e)}
-/* Facciata YouTube: l'API del player si carica alla prima interazione (tocco, tasto, scroll). In prova: attiva solo con ?ytf=1 o localStorage glvYT=1 */
+/* Facciata YouTube: il player di YouTube (circa 1 MB) si carica solo alla prima interazione (tocco, clic, tasto, scroll). Pixieset lo chiederebbe subito per i video visibili. Il pulsante play funziona al primo tocco: pointerdown sblocca prima del click. */
 try{
 (function(){
-if(!(/[?&]ytf=1/.test(location.search)||localStorage.getItem('glvYT')==='1'))return;
 var go=false,held=[],ev=['pointerdown','keydown','touchstart','scroll','wheel'];
 function rel(){if(go)return;go=true;ev.forEach(function(e){removeEventListener(e,rel,true);});held.forEach(function(h){h[0].call(h[1],h[2],h[3]);});held=[];}
 ev.forEach(function(e){addEventListener(e,rel,{capture:true,passive:true});});
-addEventListener('click',function(e){if(!e.isTrusted)return;var v=e.target&&e.target.closest&&e.target.closest('.fb-element--video');if(!v)return;var b=v.closest('.fb-block');if(b&&[].some.call(b.querySelectorAll('a'),function(x){return /stor[iy]/i.test(x.textContent);}))return;rel();var n=0,s=0;(function w(){var t=v.querySelector('.fb-element-type-video__custom-thumbnail');if(!t||getComputedStyle(t).display==='none'||++n>50)return;if(v.querySelector('iframe')){s++;if(s%4===0)(t.querySelector('img')||t).click();}setTimeout(w,300);})();},true);
 ['appendChild','insertBefore'].forEach(function(m){var o=Node.prototype[m];Node.prototype[m]=function(n,r){if(!go&&n&&n.tagName==='SCRIPT'&&/youtube\.com\/iframe_api/.test(n.src||'')){held.push([o,this,n,r]);return n;}return o.apply(this,arguments);};});
 })();
 }catch(e){console.error("GLV",e)}
