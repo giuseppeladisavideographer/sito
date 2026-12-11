@@ -40,3 +40,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 try{
 addEventListener("click",e=>{var a,v=e.target.closest(".fb-element--video");v&&v.closest(".fb-block").querySelectorAll("a").forEach(x=>/stor[iy]/i.test(x.textContent)&&(a=x));a&&(e.stopPropagation(),location=a.href)},!0)
 }catch(e){console.error("GLV",e)}
+/* Facciata YouTube: l'API del player si carica alla prima interazione (tocco, tasto, scroll). In prova: attiva solo con ?ytf=1 o localStorage glvYT=1 */
+try{
+(function(){
+if(!(/[?&]ytf=1/.test(location.search)||localStorage.getItem('glvYT')==='1'))return;
+var go=false,held=[],ev=['pointerdown','keydown','touchstart','scroll','wheel'];
+function rel(){if(go)return;go=true;ev.forEach(function(e){removeEventListener(e,rel,true);});held.forEach(function(h){h[0].call(h[1],h[2],h[3]);});held=[];}
+ev.forEach(function(e){addEventListener(e,rel,{capture:true,passive:true});});
+['appendChild','insertBefore'].forEach(function(m){var o=Node.prototype[m];Node.prototype[m]=function(n,r){if(!go&&n&&n.tagName==='SCRIPT'&&/youtube\.com\/iframe_api/.test(n.src||'')){held.push([o,this,n,r]);return n;}return o.apply(this,arguments);};});
+})();
+}catch(e){console.error("GLV",e)}
